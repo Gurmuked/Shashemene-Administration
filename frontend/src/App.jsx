@@ -1,13 +1,15 @@
-import React from 'react'
+import { AuthProvider } from './context/AuthContext';
+import { LocaleProvider } from './context/LocaleContext';
+import { AppRouter } from './routes/AppRouter';
 
-const App = () => {
+function App() {
   return (
-    <div>
-      <h1 className="text-2xl font-bold underline">
-         Hello Gurmesa world!
-       </h1>
-    </div>
-  )
+    <LocaleProvider>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </LocaleProvider>
+  );
 }
 
 export default App;
