@@ -23,6 +23,12 @@ const {
   resolveAttachmentDownload,
 } = require('../services/storageService');
 const { notifyKebeleAdmins } = require('../services/notificationService');
+const {
+  reviewComplaint,
+  assignComplaint,
+  updateComplaintStatus,
+  escalateComplaint,
+} = require('../services/complaintWorkflowService');
 
 async function generateUniqueComplaintNumber() {
   for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -600,6 +606,63 @@ async function requestReopening(req, res) {
   });
 }
 
+async function reviewComplaintAction(req, res) {
+  const complaint = await reviewComplaint({
+    complaintId: req.params.id,
+    actor: req.user,
+    payload: req.body,
+    ipAddress: req.ip,
+  });
+
+  return sendSuccess(res, {
+    message: 'Complaint review recorded.',
+    data: { complaint },
+  });
+}
+
+async function assignComplaintAction(req, res) {
+  const result = await assignComplaint({
+    complaintId: req.params.id,
+    actor: req.user,
+    payload: req.body,
+    ipAddress: req.ip,
+  });
+
+  return sendSuccess(res, {
+    message: 'Complaint assigned successfully.',
+    data: result,
+  });
+}
+
+async function updateComplaintStatusAction(req, res) {
+  const result = await updateComplaintStatus({
+    complaintId: req.params.id,
+    actor: req.user,
+    payload: req.body,
+    files: req.files || [],
+    ipAddress: req.ip,
+  });
+
+  return sendSuccess(res, {
+    message: 'Complaint update recorded.',
+    data: result,
+  });
+}
+
+async function escalateComplaintAction(req, res) {
+  const complaint = await escalateComplaint({
+    complaintId: req.params.id,
+    actor: req.user,
+    payload: req.body,
+    ipAddress: req.ip,
+  });
+
+  return sendSuccess(res, {
+    message: 'Complaint escalated to City Administration.',
+    data: { complaint },
+  });
+}
+
 module.exports = {
   createComplaint,
   listMyComplaints,
@@ -611,4 +674,8 @@ module.exports = {
   updateComplaintByCitizen,
   submitFeedback,
   requestReopening,
+  reviewComplaintAction,
+  assignComplaintAction,
+  updateComplaintStatusAction,
+  escalateComplaintAction,
 };

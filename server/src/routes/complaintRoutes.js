@@ -14,6 +14,10 @@ const {
   citizenUpdateComplaintSchema,
   feedbackSchema,
   reopenSchema,
+  reviewComplaintSchema,
+  assignComplaintSchema,
+  statusUpdateSchema,
+  escalateComplaintSchema,
 } = require('../validators/complaintValidators');
 
 const router = express.Router();
@@ -94,6 +98,39 @@ router.post(
   authorizeRoles(ROLES.CITIZEN),
   validate(reopenSchema),
   complaintController.requestReopening
+);
+
+router.post(
+  '/:id/review',
+  authenticate,
+  authorizeRoles(ROLES.KEBELE_ADMIN, ROLES.CITY_ADMIN),
+  validate(reviewComplaintSchema),
+  complaintController.reviewComplaintAction
+);
+
+router.post(
+  '/:id/assign',
+  authenticate,
+  authorizeRoles(ROLES.KEBELE_ADMIN, ROLES.CITY_ADMIN),
+  validate(assignComplaintSchema),
+  complaintController.assignComplaintAction
+);
+
+router.post(
+  '/:id/status',
+  authenticate,
+  authorizeRoles(ROLES.KEBELE_ADMIN, ROLES.DEPARTMENT_OFFICER, ROLES.CITY_ADMIN),
+  handleComplaintUpload,
+  validate(statusUpdateSchema),
+  complaintController.updateComplaintStatusAction
+);
+
+router.post(
+  '/:id/escalate',
+  authenticate,
+  authorizeRoles(ROLES.KEBELE_ADMIN),
+  validate(escalateComplaintSchema),
+  complaintController.escalateComplaintAction
 );
 
 module.exports = router;

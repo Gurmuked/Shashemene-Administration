@@ -119,6 +119,79 @@ const reopenSchema = {
   }),
 };
 
+const reviewComplaintSchema = {
+  params: z.object({
+    id: objectIdString,
+  }),
+  body: z.object({
+    decision: z.enum([
+      'under_review',
+      'accept',
+      'request_info',
+      'reject',
+      'duplicate',
+      'approve_reopen',
+      'decline_reopen',
+    ]),
+    comment: z.string().trim().max(2000).optional(),
+    reason: z.string().trim().max(1000).optional(),
+    duplicateOfComplaintId: objectIdString.optional(),
+    duplicateComplaintNumber: z.string().trim().max(40).optional(),
+  }),
+};
+
+const assignComplaintSchema = {
+  params: z.object({
+    id: objectIdString,
+  }),
+  body: z
+    .object({
+      departmentId: objectIdString.optional(),
+      assignedTo: objectIdString.optional(),
+      notes: z.string().trim().max(1000).optional(),
+    })
+    .refine((data) => Boolean(data.departmentId || data.assignedTo), {
+      message: 'Either departmentId or assignedTo must be provided.',
+      path: ['departmentId'],
+    }),
+};
+
+const statusUpdateSchema = {
+  params: z.object({
+    id: objectIdString,
+  }),
+  body: z.object({
+    status: z.enum(ALL_COMPLAINT_STATUSES).optional(),
+    comment: z.string().trim().max(2000).optional().default(''),
+    isInternal: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .optional()
+      .transform((v) => v === true || v === 'true'),
+    recommendResolution: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .optional()
+      .transform((v) => v === true || v === 'true'),
+    requestEscalation: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .optional()
+      .transform((v) => v === true || v === 'true'),
+  }),
+};
+
+const escalateComplaintSchema = {
+  params: z.object({
+    id: objectIdString,
+  }),
+  body: z.object({
+    reason: z
+      .string()
+      .trim()
+      .min(5, 'Provide a clear escalation reason (at least 5 characters).')
+      .max(1000),
+    isInternal: z.boolean().optional().default(false),
+  }),
+};
+
 module.exports = {
   createComplaintSchema,
   listComplaintsSchema,
@@ -128,4 +201,8 @@ module.exports = {
   citizenUpdateComplaintSchema,
   feedbackSchema,
   reopenSchema,
+  reviewComplaintSchema,
+  assignComplaintSchema,
+  statusUpdateSchema,
+  escalateComplaintSchema,
 };

@@ -10,8 +10,11 @@ import {
   LoadingState,
 } from '../../components/ui';
 import { apiClient } from '../../services/apiClient';
+import { useAuth } from '../../context/AuthContext';
+import { getComplaintDetailPath } from '../../utils/roleRouting';
 
 export function CitizenNotificationsPage() {
+  const { user } = useAuth();
   const outletCtx = useOutletContext();
   const refreshUnreadCount = outletCtx?.refreshUnreadCount;
   const [notifications, setNotifications] = useState([]);
@@ -127,7 +130,7 @@ export function CitizenNotificationsPage() {
                 <div className="flex shrink-0 items-center gap-2">
                   {n.complaintId && (
                     <Button
-                      to={`/citizen/complaints/${n.complaintId}`}
+                      to={getComplaintDetailPath(user?.role, n.complaintId)}
                       variant="outline"
                       size="sm"
                     >

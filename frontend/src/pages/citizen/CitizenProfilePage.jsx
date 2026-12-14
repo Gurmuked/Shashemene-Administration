@@ -42,18 +42,23 @@ export function CitizenProfilePage() {
       .catch(() => {});
   }, []);
 
+  const isCitizen = user?.role === 'citizen';
+
   const handleProfileSave = async (e) => {
     e.preventDefault();
     setProfileStatus(null);
     setSavingProfile(true);
     try {
-      const updated = await updateProfile({
+      const payload = {
         fullName: profileForm.fullName.trim(),
         email: profileForm.email.trim() || undefined,
         phone: profileForm.phone.trim() || undefined,
         preferredLanguage: profileForm.preferredLanguage,
-        kebeleId: profileForm.kebeleId || undefined,
-      });
+      };
+      if (isCitizen && profileForm.kebeleId) {
+        payload.kebeleId = profileForm.kebeleId;
+      }
+      const updated = await updateProfile(payload);
       setLocale(updated.preferredLanguage);
       setProfileStatus({
         variant: 'success',
@@ -157,22 +162,38 @@ export function CitizenProfilePage() {
               </FormField>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField id="prof-kebele" label="Primary Kebele">
-                  <select
-                    id="prof-kebele"
-                    value={profileForm.kebeleId}
-                    onChange={(e) =>
-                      setProfileForm((p) => ({ ...p, kebeleId: e.target.value }))
-                    }
-                    className={inputBaseClasses}
-                  >
-                    {kebeles.map((k) => (
-                      <option key={k._id} value={k._id}>
-                        {k.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
+                {isCitizen ? (
+                  <FormField id="prof-kebele" label="Primary Kebele">
+                    <select
+                      id="prof-kebele"
+                      value={profileForm.kebeleId}
+                      onChange={(e) =>
+                        setProfileForm((p) => ({ ...p, kebeleId: e.target.value }))
+                      }
+                      className={inputBaseClasses}
+                    >
+                      {kebeles.map((k) => (
+                        <option key={k._id} value={k._id}>
+                          {k.name}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+                ) : (
+                  <FormField id="prof-kebele-ro" label="Assigned Kebele Scope">
+                    <input
+                      id="prof-kebele-ro"
+                      type="text"
+                      disabled
+                      value={
+                        user?.kebeleIds?.length
+                          ? user.kebeleIds.map((k) => k.name).join(', ')
+                          : user?.kebeleId?.name || 'Citywide / Unscoped'
+                      }
+                      className={inputBaseClasses}
+                    />
+                  </FormField>
+                )}
 
                 <FormField id="prof-lang" label="Preferred Language">
                   <select

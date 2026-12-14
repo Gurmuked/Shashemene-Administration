@@ -14,3 +14,17 @@ export function getRoleHomePath(role) {
       return '/';
   }
 }
+
+export function getComplaintDetailPath(role, complaintId) {
+  switch (role) {
+    case 'kebele_admin':
+      return `/kebele/complaints/${complaintId}`;
+    case 'department_officer':
+      return `/officer/cases/${complaintId}`;
+    case 'city_admin':
+      return `/city/complaints/${complaintId}`;
+    case 'citizen':
+    default:
+      return `/citizen/complaints/${complaintId}`;
+  }
+}
