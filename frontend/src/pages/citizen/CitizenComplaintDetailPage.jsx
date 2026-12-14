@@ -16,6 +16,7 @@ import {
   inputBaseClasses,
 } from '../../components/ui';
 import { AuthenticatedAttachment } from '../../components/complaints/AuthenticatedAttachment';
+import { LocationMapViewer } from '../../components/maps/LeafletMap';
 import { apiClient } from '../../services/apiClient';
 
 export function CitizenComplaintDetailPage() {
@@ -214,6 +215,11 @@ export function CitizenComplaintDetailPage() {
                   </p>
                 </div>
               </div>
+
+              <LocationMapViewer
+                coordinates={complaint.location?.coordinates}
+                label={complaint.complaintNumber}
+              />
 
               {complaint.attachments?.length > 0 && (
                 <div className="border-t border-slate-200 pt-3">

@@ -11,22 +11,27 @@ export function HomePage() {
   const { t } = useLocale();
   const { user, isAuthenticated } = useAuth();
   const [systemStatus, setSystemStatus] = useState({ state: 'checking', db: null });
+  const [publicSummary, setPublicSummary] = useState(null);
 
   useEffect(() => {
     let active = true;
-    apiClient
-      .get('/health')
-      .then((res) => {
+    Promise.allSettled([apiClient.get('/health'), apiClient.get('/public/summary')]).then(
+      ([healthRes, summaryRes]) => {
         if (!active) return;
-        setSystemStatus({
-          state: 'online',
-          db: res?.data?.database || 'unknown',
-        });
-      })
-      .catch(() => {
-        if (!active) return;
-        setSystemStatus({ state: 'offline', db: null });
-      });
+        if (healthRes.status === 'fulfilled') {
+          setSystemStatus({
+            state: 'online',
+            db: healthRes.value?.data?.database || 'unknown',
+          });
+        } else {
+          setSystemStatus({ state: 'offline', db: null });
+        }
+
+        if (summaryRes.status === 'fulfilled') {
+          setPublicSummary(summaryRes.value?.data || null);
+        }
+      }
+    );
     return () => {
       active = false;
     };
@@ -133,9 +138,10 @@ export function HomePage() {
                     <li className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-400" aria-hidden="true" />
                       <span>
-                        <strong className="text-white">Verified Statistics Only:</strong>{' '}
-                        Public counters will reflect live database records once complaint
-                        submissions are active—never hardcoded mock numbers.
+                        <strong className="text-white">Live Database Statistics:</strong>{' '}
+                        {publicSummary
+                          ? `${publicSummary.totalComplaints} reported cases, ${publicSummary.resolvedComplaints} resolved across ${publicSummary.activeKebeles} active Kebeles.`
+                          : 'Verified counts load directly from MongoDB when connected.'}
                       </span>
                     </li>
                   </ul>
@@ -151,7 +157,7 @@ export function HomePage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold text-slate-900">
-              Reportable Public Service Categories
+              {t('home.categoriesHeading')}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               Select the category matching the problem so Kebele and City teams can route
@@ -190,7 +196,7 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold text-slate-900">
-              How Shashemene Citizen Reporting Works
+              {t('home.howItWorksHeading')}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               A structured, auditable workflow from submission through resolution and

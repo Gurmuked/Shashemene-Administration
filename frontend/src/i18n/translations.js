@@ -1,7 +1,7 @@
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English', nativeLabel: 'English', status: 'active' },
-  { code: 'om', label: 'Afaan Oromo', nativeLabel: 'Afaan Oromoo', status: 'scaffolded' },
-  { code: 'am', label: 'Amharic', nativeLabel: 'አማርኛ', status: 'scaffolded' },
+  { code: 'om', label: 'Afaan Oromo', nativeLabel: 'Afaan Oromoo', status: 'beta' },
+  { code: 'am', label: 'Amharic', nativeLabel: 'አማርኛ', status: 'beta' },
 ];
 
 const en = {
@@ -21,6 +21,7 @@ const en = {
     login: 'Sign In',
     register: 'Register',
     reportProblem: 'Report a Problem',
+    openPortal: 'Open Portal',
   },
   home: {
     badge: 'Two-Level Public Service Reporting',
@@ -31,6 +32,8 @@ const en = {
     secondaryCta: 'Track by Reference',
     emergencyBanner:
       'Non-Emergency Platform: Do not use this website for life-threatening emergencies. Contact emergency services directly for immediate danger.',
+    categoriesHeading: 'Reportable Public Service Categories',
+    howItWorksHeading: 'How Shashemene Citizen Reporting Works',
   },
   common: {
     loading: 'Loading...',
@@ -38,8 +41,9 @@ const en = {
     cancel: 'Cancel',
     submit: 'Submit',
     backHome: 'Back to Home',
+    skipToContent: 'Skip to main content',
     languageNote:
-      'English is the primary supported language in v1.0. Afaan Oromo and Amharic localization keys are structured and ready for verified translations.',
+      'English is the baseline language in v1.0, with Afaan Oromo and Amharic translation dictionaries active for key civic navigation and structured for full review.',
   },
 };
 
@@ -47,6 +51,10 @@ export const translations = {
   en,
   om: {
     ...en,
+    brand: {
+      ...en.brand,
+      subtitle: 'Tajaajila Uummataa Ganda fi Bulchiinsa Magaalaa Shaashamannee',
+    },
     nav: {
       ...en.nav,
       home: 'Fuula Duraa',
@@ -59,10 +67,29 @@ export const translations = {
       login: 'Seeni',
       register: 'Galmaa’i',
       reportProblem: 'Rakkoo Gabaasi',
+      openPortal: 'Poortaalii Bani',
+    },
+    home: {
+      ...en.home,
+      badge: 'Gabaasa Tajaajila Uummataa Sadarkaa Lamaa',
+      heroTitle:
+        'Rakkoo tajaajila naannoo keessanii kallattiin Ganda keessanitti gabaasaa; tarkaanfii hunda hordofaa.',
+      primaryCta: 'Rakkoo Gabaasi',
+      secondaryCta: 'Lakkoofsaan Hordofi',
+      categoriesHeading: 'Ramaddiiwwan Tajaajila Uummataa',
+      howItWorksHeading: 'Sirni Gabaasaa Shaashamannee Akkamitti Hojjeta',
+    },
+    common: {
+      ...en.common,
+      skipToContent: 'Gara qabiyyee ijoo darbi',
     },
   },
   am: {
     ...en,
+    brand: {
+      ...en.brand,
+      subtitle: 'የሻሸመኔ ቀበሌ እና ከተማ አስተዳደር የህዝብ አገልግሎት ፖርታል',
+    },
     nav: {
       ...en.nav,
       home: 'መነሻ',
@@ -75,6 +102,20 @@ export const translations = {
       login: 'ግባ',
       register: 'ተመዝገብ',
       reportProblem: 'ችግር ሪፖርት አድርግ',
+      openPortal: 'ፖርታል ክፈት',
+    },
+    home: {
+      ...en.home,
+      badge: 'ባለሁለት ደረጃ የህዝብ አገልግሎት ሪፖርት',
+      heroTitle: 'የአካባቢ አገልግሎት ችግሮችን በቀጥታ ለቀበሌዎ ሪፖርት ያድርጉ እና እያንዳንዱን እርምጃ ይከታተሉ።',
+      primaryCta: 'ችግር ሪፖርት አድርግ',
+      secondaryCta: 'በመለያ ቁጥር ተከታተል',
+      categoriesHeading: 'የሚዘገቡ የህዝብ አገልግሎት ምድቦች',
+      howItWorksHeading: 'የሻሸመኔ የዜጎች ሪፖርት አሰራር',
+    },
+    common: {
+      ...en.common,
+      skipToContent: 'ወደ ዋናው ይዘት እለፍ',
     },
   },
 };

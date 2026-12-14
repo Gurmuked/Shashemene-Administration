@@ -2,12 +2,14 @@ const http = require('http');
 const createApp = require('./app');
 const env = require('./config/env');
 const { connectDatabase, disconnectDatabase } = require('./config/db');
+const { initSocketServer } = require('./config/socket');
 
 async function startServer() {
   await connectDatabase(env.MONGODB_URI);
 
   const app = createApp();
   const server = http.createServer(app);
+  initSocketServer(server);
 
   server.listen(env.PORT, () => {
     console.log(

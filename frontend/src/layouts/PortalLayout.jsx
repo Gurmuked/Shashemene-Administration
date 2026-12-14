@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import {
+  Activity,
+  ArrowUpRight,
+  BarChart3,
   Bell,
+  Building2,
+  ClipboardList,
   FilePlus2,
   FileText,
+  History,
+  Inbox,
   LayoutDashboard,
   LogOut,
+  MapPinned,
   Menu,
   Search,
+  Settings,
   ShieldCheck,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { Button } from '../components/ui';
@@ -24,6 +35,43 @@ const NAV_BY_ROLE = {
     { to: '/citizen/track', label: 'Track Reference', icon: Search },
     { to: '/citizen/notifications', label: 'Notifications', icon: Bell },
     { to: '/citizen/profile', label: 'Profile & Security', icon: User },
+  ],
+  kebele_admin: [
+    { to: '/kebele/dashboard', label: 'Kebele Dashboard', icon: LayoutDashboard },
+    { to: '/kebele/complaints', label: 'Incoming Queue', icon: Inbox },
+    { to: '/kebele/assignments', label: 'Assignments', icon: ClipboardList },
+    { to: '/kebele/officers', label: 'Officers', icon: Users },
+    { to: '/kebele/departments', label: 'Departments', icon: Building2 },
+    { to: '/kebele/escalations', label: 'Escalations', icon: ArrowUpRight },
+    { to: '/kebele/reports', label: 'Reports', icon: BarChart3 },
+    { to: '/kebele/notifications', label: 'Notifications', icon: Bell },
+    { to: '/kebele/profile', label: 'Profile & Security', icon: User },
+  ],
+  department_officer: [
+    { to: '/officer/dashboard', label: 'Officer Dashboard', icon: LayoutDashboard },
+    { to: '/officer/cases', label: 'Assigned Cases', icon: ClipboardList },
+    { to: '/officer/notifications', label: 'Notifications', icon: Bell },
+    { to: '/officer/profile', label: 'Profile & Security', icon: User },
+  ],
+  city_admin: [
+    { to: '/city/dashboard', label: 'City Dashboard', icon: LayoutDashboard },
+    { to: '/city/complaints', label: 'All Complaints', icon: FileText },
+    { to: '/city/kebeles', label: 'Kebele Management', icon: MapPinned },
+    { to: '/city/departments', label: 'Departments', icon: Building2 },
+    { to: '/city/escalations', label: 'Escalation Center', icon: ArrowUpRight },
+    { to: '/city/users', label: 'User Administration', icon: Users },
+    { to: '/city/analytics', label: 'Analytics & Reports', icon: BarChart3 },
+    { to: '/city/audit-logs', label: 'Audit Logs', icon: History },
+    { to: '/city/config', label: 'Configuration', icon: Settings },
+    { to: '/city/notifications', label: 'Notifications', icon: Bell },
+    { to: '/city/profile', label: 'Profile & Security', icon: User },
+  ],
+  system_admin: [
+    { to: '/system/dashboard', label: 'System Overview', icon: Activity },
+    { to: '/system/users', label: 'User Administration', icon: Users },
+    { to: '/system/audit-logs', label: 'Technical Logs', icon: History },
+    { to: '/system/config', label: 'System Config', icon: Settings },
+    { to: '/system/profile', label: 'Profile & Security', icon: User },
   ],
 };
 
@@ -40,6 +88,7 @@ export function PortalLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [liveToast, setLiveToast] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -49,8 +98,32 @@ export function PortalLayout() {
         if (active) setUnreadCount(res?.data?.unreadCount || 0);
       })
       .catch(() => {});
+
+    if (typeof window === 'undefined' || navigator.userAgent?.includes('jsdom')) {
+      return () => {
+        active = false;
+      };
+    }
+
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
+    const socketOrigin = baseUrl.startsWith('http')
+      ? new URL(baseUrl).origin
+      : undefined;
+
+    const socket = io(socketOrigin, {
+      withCredentials: true,
+      transports: ['websocket', 'polling'],
+    });
+
+    socket.on('notification:new', (notif) => {
+      if (!active) return;
+      setUnreadCount((c) => c + 1);
+      setLiveToast(notif);
+    });
+
     return () => {
       active = false;
+      socket.disconnect();
     };
   }, []);
 
@@ -70,6 +143,12 @@ export function PortalLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
+      <a
+        href="#portal-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-blue-700 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -156,7 +235,25 @@ export function PortalLayout() {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">
+        <main id="portal-main" className="min-w-0 flex-1">
+          {liveToast && (
+            <div
+              role="status"
+              className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-950 no-print"
+            >
+              <div>
+                <p className="font-semibold">{liveToast.title}</p>
+                <p className="text-xs text-blue-800">{liveToast.message}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLiveToast(null)}
+                className="text-xs font-medium text-blue-800 hover:underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <Outlet context={{ refreshUnreadCount: setUnreadCount }} />
         </main>
       </div>

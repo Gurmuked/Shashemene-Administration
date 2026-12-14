@@ -25,3 +25,16 @@
     outline-offset: 2px;
   }
 }
+
+@media print {
+  header,
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+}

@@ -30,6 +30,12 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-blue-700 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t('common.skipToContent')}
+      </a>
       {/* Non-emergency civic notice bar (SRS §5.4) */}
       <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 text-center">
@@ -181,7 +187,7 @@ export function PublicLayout() {
         )}
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Outlet />
       </main>
 

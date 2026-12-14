@@ -12,6 +12,7 @@ import {
 } from '../../components/ui';
 import { apiClient } from '../../services/apiClient';
 import { useAuth } from '../../context/AuthContext';
+import { LocationMapPicker } from '../../components/maps/LeafletMap';
 
 const PRIORITIES = [
   { value: 'low', label: 'Low — non-urgent issue with limited impact' },
@@ -407,6 +408,20 @@ export function ReportProblemPage() {
                   />
                 </FormField>
               </div>
+              <LocationMapPicker
+                latitude={form.latitude}
+                longitude={form.longitude}
+                onSelect={(lat, lng) => {
+                  updateField('latitude', lat);
+                  updateField('longitude', lng);
+                  setGeoStatus('Map pin coordinates updated.');
+                }}
+                onClear={() => {
+                  updateField('latitude', '');
+                  updateField('longitude', '');
+                  setGeoStatus('');
+                }}
+              />
               {geoStatus && <p className="text-xs text-slate-600">{geoStatus}</p>}
               {fieldErrors.coordinates && (
                 <p className="text-xs font-medium text-red-600">

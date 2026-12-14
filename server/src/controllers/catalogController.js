@@ -1,4 +1,5 @@
-const { Kebele, Category } = require('../models');
+const { Kebele, Category, Complaint } = require('../models');
+const { COMPLAINT_STATUSES } = require('../constants/domain');
 const { sendSuccess } = require('../utils/apiResponse');
 
 async function listKebeles(_req, res) {
@@ -13,19 +14,43 @@ async function listKebeles(_req, res) {
   });
 }
 
-async function listCategories(_req, res) {
-  const categories = await Category.find({ isActive: true })
+async function listCategories(req, res) {
+  const filter = req.query.includeInactive === 'true' ? {} : { isActive: true };
+  const categories = await Category.find(filter)
     .select('name slug description examples defaultPriority routingGuidance isActive')
     .sort({ name: 1 })
     .lean();
 
   return sendSuccess(res, {
-    message: 'Active complaint categories retrieved.',
+    message: 'Complaint categories retrieved.',
     data: { categories },
+  });
+}
+
+async function getPublicSummary(_req, res) {
+  const [totalComplaints, resolvedComplaints, activeKebeles, activeCategories] =
+    await Promise.all([
+      Complaint.countDocuments(),
+      Complaint.countDocuments({
+        status: { $in: [COMPLAINT_STATUSES.RESOLVED, COMPLAINT_STATUSES.CLOSED] },
+      }),
+      Kebele.countDocuments({ isActive: true }),
+      Category.countDocuments({ isActive: true }),
+    ]);
+
+  return sendSuccess(res, {
+    message: 'Verified public summary retrieved.',
+    data: {
+      totalComplaints,
+      resolvedComplaints,
+      activeKebeles,
+      activeCategories,
+    },
   });
 }
 
 module.exports = {
   listKebeles,
   listCategories,
+  getPublicSummary,
 };

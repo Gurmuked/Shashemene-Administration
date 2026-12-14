@@ -1,5 +1,6 @@
 const { Notification, User } = require('../models');
 const { ROLES } = require('../constants/domain');
+const { emitNotificationToUser } = require('../config/socket');
 
 async function createNotifications({
   userIds = [],
@@ -22,7 +23,11 @@ async function createNotifications({
     isRead: false,
   }));
 
-  return Notification.insertMany(docs);
+  const inserted = await Notification.insertMany(docs);
+  for (const notif of inserted) {
+    emitNotificationToUser(notif.userId, notif);
+  }
+  return inserted;
 }
 
 async function notifyKebeleAdmins(
@@ -47,7 +52,28 @@ async function notifyKebeleAdmins(
   });
 }
 
+async function notifyRoleUsers(
+  role,
+  { complaintId = null, type, title, message }
+) {
+  const users = await User.find({
+    role,
+    isActive: true,
+  })
+    .select('_id')
+    .lean();
+
+  return createNotifications({
+    userIds: users.map((u) => u._id),
+    complaintId,
+    type,
+    title,
+    message,
+  });
+}
+
 module.exports = {
   createNotifications,
   notifyKebeleAdmins,
+  notifyRoleUsers,
 };
