@@ -1,26 +1,25 @@
 {
   "name": "shashemene-administration",
   "version": "1.0.0",
-  "description": "🌐 Full-stack Government Service Portal for Shashamane 🚀 to digitize public services. Built with React ⚛️, Node.js 🟢, Express ⚙️, and MongoDB 🍃. Supports online applications 📝, job listings 💼, document upload 📂, and admin dashboard 📊 for secure and efficient service management.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "private": true,
+  "description": "Shashemene Smart Citizen Reporting and Complaint Management System (SSCRCMS) - Two-level Kebele and City Administration public-service reporting platform.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Gurmuked/Shashemene-Administration.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/Gurmuked/Shashemene-Administration/issues"
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../frontend && npm install",
+    "dev": "concurrently -n API,WEB -c blue,green \"npm run dev:server\" \"npm run dev:frontend\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix server run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix server test && npm --prefix frontend test",
+    "seed": "npm --prefix server run seed"
   },
-  "homepage": "https://github.com/Gurmuked/Shashemene-Administration#readme",
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "mongoose": "^9.4.1"
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }

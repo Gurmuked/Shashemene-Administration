@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Build & test outputs
+dist/
+frontend/dist/
+coverage/
+server/coverage/
+frontend/coverage/
+playwright-report/
+test-results/
+
+# Local private uploads & logs
+uploads/
+server/uploads/
+logs/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

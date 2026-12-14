@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+@theme {
+  --color-civic-navy: #0f172a;
+  --color-civic-blue: #1d4ed8;
+  --color-civic-green: #16a34a;
+  --color-civic-amber: #d97706;
+  --color-civic-red: #dc2626;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      Roboto, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+}
