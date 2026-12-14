@@ -25,26 +25,31 @@ import { CitizenComplaintDetailPage } from '../pages/citizen/CitizenComplaintDet
 import { CitizenNotificationsPage } from '../pages/citizen/CitizenNotificationsPage';
 import { CitizenProfilePage } from '../pages/citizen/CitizenProfilePage';
 
-import { Card, CardBody, Button } from '../components/ui';
+import { KebeleDashboardPage } from '../pages/kebele/KebeleDashboardPage';
+import { KebeleIncomingPage } from '../pages/kebele/KebeleIncomingPage';
+import { KebeleComplaintDetailPage } from '../pages/kebele/KebeleComplaintDetailPage';
+import { KebeleAssignmentsPage } from '../pages/kebele/KebeleAssignmentsPage';
+import { KebeleOfficersPage } from '../pages/kebele/KebeleOfficersPage';
+import { KebeleDepartmentsPage } from '../pages/kebele/KebeleDepartmentsPage';
+import { KebeleEscalationsPage } from '../pages/kebele/KebeleEscalationsPage';
+import { KebeleReportsPage } from '../pages/kebele/KebeleReportsPage';
 
-function PendingPortalNotice({ title, phase }) {
-  return (
-    <Card>
-      <CardBody className="space-y-3 py-8 text-center">
-        <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-600">
-          Your session is authenticated. This administration portal view will be built
-          in {phase}.
-        </p>
-        <div>
-          <Button to="/" variant="outline">
-            Return to Public Home
-          </Button>
-        </div>
-      </CardBody>
-    </Card>
-  );
-}
+import { OfficerDashboardPage } from '../pages/officer/OfficerDashboardPage';
+import { OfficerCasesPage } from '../pages/officer/OfficerCasesPage';
+import { OfficerCaseDetailPage } from '../pages/officer/OfficerCaseDetailPage';
+
+import { CityDashboardPage } from '../pages/city-admin/CityDashboardPage';
+import { CityAllComplaintsPage } from '../pages/city-admin/CityAllComplaintsPage';
+import { CityComplaintDetailPage } from '../pages/city-admin/CityComplaintDetailPage';
+import { CityKebelesPage } from '../pages/city-admin/CityKebelesPage';
+import { CityDepartmentsPage } from '../pages/city-admin/CityDepartmentsPage';
+import { CityEscalationsPage } from '../pages/city-admin/CityEscalationsPage';
+import { CityUsersPage } from '../pages/city-admin/CityUsersPage';
+import { CityAnalyticsPage } from '../pages/city-admin/CityAnalyticsPage';
+import { CityAuditLogsPage } from '../pages/city-admin/CityAuditLogsPage';
+import { CityConfigPage } from '../pages/city-admin/CityConfigPage';
+
+import { SystemDashboardPage } from '../pages/system-admin/SystemDashboardPage';
 
 export function AppRouter() {
   return (
@@ -84,37 +89,73 @@ export function AppRouter() {
           </Route>
         </Route>
 
-        {/* Staff Portals (scheduled for Phases 4 & 5) */}
+        {/* Kebele Administration Portal */}
         <Route element={<ProtectedRoute allowedRoles={['kebele_admin']} />}>
           <Route element={<PortalLayout />}>
+            <Route path="/kebele/dashboard" element={<KebeleDashboardPage />} />
+            <Route path="/kebele/complaints" element={<KebeleIncomingPage />} />
             <Route
-              path="/kebele/dashboard"
-              element={<PendingPortalNotice title="Kebele Administration Portal" phase="Phase 4" />}
+              path="/kebele/complaints/:id"
+              element={<KebeleComplaintDetailPage />}
             />
+            <Route path="/kebele/assignments" element={<KebeleAssignmentsPage />} />
+            <Route path="/kebele/officers" element={<KebeleOfficersPage />} />
+            <Route path="/kebele/departments" element={<KebeleDepartmentsPage />} />
+            <Route path="/kebele/escalations" element={<KebeleEscalationsPage />} />
+            <Route path="/kebele/reports" element={<KebeleReportsPage />} />
+            <Route
+              path="/kebele/notifications"
+              element={<CitizenNotificationsPage />}
+            />
+            <Route path="/kebele/profile" element={<CitizenProfilePage />} />
           </Route>
         </Route>
+
+        {/* Department Officer Portal */}
         <Route element={<ProtectedRoute allowedRoles={['department_officer']} />}>
           <Route element={<PortalLayout />}>
+            <Route path="/officer/dashboard" element={<OfficerDashboardPage />} />
+            <Route path="/officer/cases" element={<OfficerCasesPage />} />
+            <Route path="/officer/cases/:id" element={<OfficerCaseDetailPage />} />
             <Route
-              path="/officer/dashboard"
-              element={<PendingPortalNotice title="Department Officer Portal" phase="Phase 4" />}
+              path="/officer/notifications"
+              element={<CitizenNotificationsPage />}
             />
+            <Route path="/officer/profile" element={<CitizenProfilePage />} />
           </Route>
         </Route>
+        {/* City Administration Portal */}
         <Route element={<ProtectedRoute allowedRoles={['city_admin']} />}>
           <Route element={<PortalLayout />}>
+            <Route path="/city/dashboard" element={<CityDashboardPage />} />
+            <Route path="/city/complaints" element={<CityAllComplaintsPage />} />
             <Route
-              path="/city/dashboard"
-              element={<PendingPortalNotice title="City Administration Portal" phase="Phase 5" />}
+              path="/city/complaints/:id"
+              element={<CityComplaintDetailPage />}
             />
+            <Route path="/city/kebeles" element={<CityKebelesPage />} />
+            <Route path="/city/departments" element={<CityDepartmentsPage />} />
+            <Route path="/city/escalations" element={<CityEscalationsPage />} />
+            <Route path="/city/users" element={<CityUsersPage />} />
+            <Route path="/city/analytics" element={<CityAnalyticsPage />} />
+            <Route path="/city/audit-logs" element={<CityAuditLogsPage />} />
+            <Route path="/city/config" element={<CityConfigPage />} />
+            <Route
+              path="/city/notifications"
+              element={<CitizenNotificationsPage />}
+            />
+            <Route path="/city/profile" element={<CitizenProfilePage />} />
           </Route>
         </Route>
+
+        {/* System Administration Portal */}
         <Route element={<ProtectedRoute allowedRoles={['system_admin']} />}>
           <Route element={<PortalLayout />}>
-            <Route
-              path="/system/dashboard"
-              element={<PendingPortalNotice title="System Administration Portal" phase="Phase 5" />}
-            />
+            <Route path="/system/dashboard" element={<SystemDashboardPage />} />
+            <Route path="/system/users" element={<CityUsersPage />} />
+            <Route path="/system/audit-logs" element={<CityAuditLogsPage />} />
+            <Route path="/system/config" element={<CityConfigPage />} />
+            <Route path="/system/profile" element={<CitizenProfilePage />} />
           </Route>
         </Route>
 
