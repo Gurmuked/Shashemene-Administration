@@ -1,0 +1,27 @@
+# SSCRCMS Database Design (MongoDB & Mongoose)
+
+MongoDB stores all application data across 12 collections defined in [server/src/models/](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/index.js), aligned with SRS Section 9.
+
+## Collections Overview
+
+| Collection | Model File | Key Fields | Indexes & Integrity Rules |
+| :--- | :--- | :--- | :--- |
+| `users` | [User.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/User.js) | `fullName`, `email`, `phone`, `passwordHash` (`select: false`), `role`, `kebeleId`, `kebeleIds[]`, `departmentId`, `preferredLanguage`, `isActive`, `emailVerified`, `phoneVerified`, `refreshTokenHashes[]`, `passwordResetTokenHash`, `passwordResetExpiresAt` | Partial unique indexes on normalized `email` and `phone`; indexes on `{ role, kebeleId }` and `kebeleIds`; `toJSON` strips password & token hashes |
+| `kebeles` | [Kebele.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Kebele.js) | `name`, `code`, `description`, optional GeoJSON `boundary`, `adminUserIds[]`, `isActive`, `isSampleFixture` | Unique index on `code`; index on `{ isActive, name }`; soft deactivation only |
+| `categories` | [Category.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Category.js) | `name`, `slug`, `description`, `examples`, `defaultPriority`, `routingGuidance`, `isActive` | Unique index on `slug`; index on `{ isActive, name }` |
+| `departments` | [Department.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Department.js) | `name`, `code`, `description`, `categoryIds[]`, `kebeleId`, `scope` (`kebele`\|`city`), `contactDetails`, `isActive` | Partial unique index on `code`; indexes on `{ name, scope, kebeleId }` and `categoryIds` |
+| `complaints` | [Complaint.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Complaint.js) | `complaintNumber`, `citizenId`, `title`, `description`, `categoryId`, `kebeleId`, `departmentId`, GeoJSON `location` (`Point`), `address`, `attachments[]`, `priority`, `status` (11 states), `assignedTo`, `rejectionReason`, `duplicateOfComplaintId`, `resolutionNote`, `resolutionRecommendedAt`, `resolvedAt`, `closedAt`, `dueAt`, `reopenRequest` | Unique `complaintNumber`; compound indexes on `{ citizenId, createdAt }`, `{ kebeleId, status, createdAt }`, `{ assignedTo, status, createdAt }`, `{ categoryId, createdAt }`, `{ status, priority, createdAt }`; sparse `2dsphere` index on `location` |
+| `complaintUpdates` | [ComplaintUpdate.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/ComplaintUpdate.js) | `complaintId`, `actorId`, `previousStatus`, `newStatus`, `comment`, `isInternal`, `attachmentRefs[]`, `createdAt` | Index `{ complaintId, createdAt }`; **append-only** (Mongoose hooks block `updateOne`, `updateMany`, `findOneAndUpdate`, `deleteOne`, `findOneAndDelete`) |
+| `assignments` | [Assignment.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Assignment.js) | `complaintId`, `assignedBy`, `assignedTo`, `departmentId`, `notes`, `assignedAt`, `dueAt`, `status` (`active`\|`reassigned`\|`completed`\|`cancelled`), `endedAt` | Indexes on `{ complaintId, createdAt }`, `{ assignedTo, status }`, `{ departmentId, status }` |
+| `notifications` | [Notification.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Notification.js) | `userId`, `complaintId`, `type`, `title`, `message`, `isRead`, `readAt`, `createdAt` | Compound index `{ userId, isRead, createdAt }` |
+| `feedback` | [Feedback.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Feedback.js) | `complaintId`, `citizenId`, `rating` (`1`–`5`), `comment`, `resolutionConfirmed`, `createdAt` | Unique compound index `{ complaintId, citizenId }` (one feedback per citizen per complaint) |
+| `auditLogs` | [AuditLog.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/AuditLog.js) | `actorId`, `action`, `targetType`, `targetId`, `metadata`, `ipAddress`, `createdAt` | Indexes `{ actorId, createdAt }`, `{ targetType, targetId, createdAt }`, `{ createdAt }`; **append-only** with mutation/delete pre-hooks and secret-key sanitization |
+| `announcements` | [Announcement.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/Announcement.js) | `title`, `body`, `audienceType`, `kebeleIds[]`, `startAt`, `endAt`, `createdBy`, `isActive` | Indexes `{ audienceType, isActive, startAt, endAt }` and `kebeleIds` |
+| `systemSettings` | [SystemSetting.js](file:///D:/web%20practise/Shashemene-Web/Shashemene-Administration/server/src/models/SystemSetting.js) | `key`, `value`, `description`, `updatedBy`, `updatedAt` | Unique index on `key` |
+
+## Modeling Conventions
+
+1. **GeoJSON Point Order:** `location.coordinates` always stores `[longitude, latitude]`.
+2. **Attachments:** Raw image binaries are never stored in MongoDB; only storage metadata (`storageKey`, `mimeType`, `sizeBytes`, `provider`) is stored on `complaints` and `complaintUpdates`.
+3. **UTC Timestamps:** All timestamps are persisted in UTC and formatted locally in the React UI.
+4. **Non-Guessable References:** `complaintNumber` uses `SHS-YYYY-XXXXXX` with a 6-character crypto-random alphanumeric suffix to prevent sequential enumeration.

@@ -17,9 +17,11 @@
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix server run lint && npm --prefix frontend run lint",
     "test": "npm --prefix server test && npm --prefix frontend test",
+    "test:e2e": "playwright test",
     "seed": "npm --prefix server run seed"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^9.1.2"
   }
 }

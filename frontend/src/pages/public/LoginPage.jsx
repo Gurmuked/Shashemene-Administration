@@ -31,7 +31,12 @@ export function LoginPage() {
         password,
       });
       const fallback = getRoleHomePath(user.role);
-      const target = location.state?.from?.pathname || fallback;
+      const rolePrefix = `/${fallback.split('/')[1]}/`;
+      const requestedFrom = location.state?.from?.pathname;
+      const target =
+        requestedFrom && requestedFrom.startsWith(rolePrefix)
+          ? requestedFrom
+          : fallback;
       navigate(target, { replace: true });
     } catch (err) {
       setErrorMessage(err.message);

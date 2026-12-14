@@ -130,8 +130,8 @@ export function PortalLayout() {
   const navItems = NAV_BY_ROLE[user?.role] || [];
 
   const handleLogout = async () => {
+    navigate('/login', { replace: true });
     await logout();
-    navigate('/login');
   };
 
   const navLinkClass = ({ isActive }) =>

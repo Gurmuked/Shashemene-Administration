@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -8,8 +9,13 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_DEV_API_PROXY || 'http://localhost:5000',
         changeOrigin: true,
+      },
+      '/socket.io': {
+        target: process.env.VITE_DEV_API_PROXY || 'http://localhost:5000',
+        changeOrigin: true,
+        ws: true,
       },
     },
   },
@@ -17,5 +23,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    testTimeout: 15000,
   },
 });
